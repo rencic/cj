@@ -1,1 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Photo Upload</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .card {
+      background: var(--card);
+      width: 100%;
+      max-width: 440px;
+      padding: 28px 24px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+    h1 { font-size: 1.4rem; margin: 0 0 6px; text-align: center; }
+    p.subtitle { font-size: 0.9rem; color: var(--muted); margin: 0 0 22px; text-align: center; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; }
+    input[type="password"] {
+      width: 100%;
+      padding: 12px;
+      font-size: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      margin-bottom: 16px;
+    }
+    .drop-zone:hover, .drop-zone.dragover {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+    .drop-zone span { display: block; font-size: 0.95rem; font-weight: 500; color: var(--primary); }
+    .drop-zone small { color: var(--muted); font-size: 0.8rem; }
+    #fileInput { display: none; }
+    #preview {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    #preview img {
+      width: 100%;
+      height: 82px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #fff;
+      background: var(--primary);
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover:not(:disabled) { background: var(--primary-hover); }
+    button:disabled { background: #94a3b8; cursor: not-allowed; }
+    #status { margin-top: 14px; font-size: 0.9rem; text-align: center; min-height: 20px; font-weight: 500; }
+    .error { color: #dc2626; }
+    .success { color: #16a34a; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Share Your Photos</h1>
+    <p class="subtitle">Upload photos directly to Google Drive</p>
 
+    <label for="pin">Upload PIN</label>
+    <input type="password" id="pin" inputmode="numeric" placeholder="Enter PIN" autocomplete="off" />
+
+    <div class="drop-zone" id="dropZone">
+      <span>Tap to select photos</span>
+      <small>or drag and drop images here</small>
+      <input type="file" id="fileInput" accept="image/*" multiple />
+    </div>
+
+    <div id="preview"></div>
+
+    <button id="uploadBtn">Upload Photos</button>
+    <div id="status"></div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz832uX6-J0wpKAD_0Y4z9ZjCAuoX5zH786NY4hqe6Y47GGS9nfC5b9pgM2NKjoCJjV/exec";
+
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("fileInput");
+    const preview = document.getElementById("preview");
+    const uploadBtn = document.getElementById("uploadBtn");
+    const statusEl = document.getElementById("status");
+    let selectedFiles = [];
+
+    dropZone.addEventListener("click", () => fileInput.click());
+    dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("dragover"); });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("dragover");
+      handleFiles(e.dataTransfer.files);
+    });
+    fileInput.addEventListener("change", () => handleFiles(fileInput.files));
+
+    function handleFiles(files) {
+      selectedFiles = [...files].filter(f => f.type.startsWith("image/"));
+      preview.innerHTML = "";
+      statusEl.textContent = "";
+      selectedFiles.forEach(file => {
+        const img = document.createElement("img");
+        img.src = URL.createObjectURL(file);
+        preview.appendChild(img);
+      });
+    }
+
+    uploadBtn.addEventListener("click", async () => {
+      const pin = document.getElementById("pin").value.trim();
+      statusEl.className = "";
+
+      if (!pin) {
+        statusEl.className = "error";
+        statusEl.textContent = "Please enter the upload PIN.";
+        return;
+      }
+      if (!selectedFiles.length) {
+        statusEl.className = "error";
+        statusEl.textContent = "Please select at least one photo.";
+        return;
+      }
+
+      uploadBtn.disabled = true;
+
+      try {
+        for (let i = 0; i < selectedFiles.length; i++) {
+          const file = selectedFiles[i];
+          statusEl.textContent = `Uploading ${i + 1} of ${selectedFiles.length}...`;
+
+          const base64DataUrl = await fileToBase64(file);
+          const response = await fetch(SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              pin: pin,
+              filename: file.name,
+              mimeType: file.type,
+              base64: base64DataUrl.split(",")[1]
+            })
+          });
+
+          const result = await response.json();
+          if (result.status !== "success") {
+            throw new Error(result.message || "Upload failed");
+          }
+        }
+
+        statusEl.className = "success";
+        statusEl.textContent = `Uploaded ${selectedFiles.length} photo(s) successfully!`;
+        selectedFiles = [];
+        fileInput.value = "";
+        preview.innerHTML = "";
+      } catch (err) {
+        statusEl.className = "error";
+        statusEl.textContent = `Error: ${err.message}`;
+      } finally {
+        uploadBtn.disabled = false;
+      }
+    });
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+  </script>
+</body>
+</html>

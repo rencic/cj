@@ -3,50 +3,127 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Photo Upload</title>
+  <title>June & Tin — Share Your Wedding Photos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Great+Vibes&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #cbd5e1;
+      --primary: #2b547e;
+      --primary-hover: #1e3f63;
+      --gold: #c59b47;
+      --gold-light: #e4c887;
+      --card: rgba(255, 255, 255, 0.88);
+      --text: #1e293b;
+      --muted: #475569;
+      --border: #c8d9e8;
     }
     * { box-sizing: border-box; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        linear-gradient(rgba(15, 23, 42, 0.25), rgba(15, 23, 42, 0.35)),
+        url("213389.webp") center top / cover no-repeat fixed;
+      background-color: #cbe4f5;
       color: var(--text);
       margin: 0;
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 20px 14px;
     }
+
     .card {
       background: var(--card);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       width: 100%;
       max-width: 440px;
-      padding: 28px 24px;
-      border-radius: 16px;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+      padding: 28px 24px 24px;
+      border-radius: 18px;
+      border: 1.5px solid rgba(197, 155, 71, 0.75);
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.28);
     }
-    h1 { font-size: 1.4rem; margin: 0 0 6px; text-align: center; }
-    p.subtitle { font-size: 0.9rem; color: var(--muted); margin: 0 0 22px; text-align: center; }
-    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; }
+
+    .welcome-tag {
+      font-family: "Cinzel", serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--primary);
+      text-align: center;
+      margin: 0 0 2px;
+      font-weight: 600;
+    }
+
+    .couple-names {
+      font-family: "Great Vibes", cursive;
+      font-size: 2.75rem;
+      line-height: 1.1;
+      color: var(--primary);
+      text-align: center;
+      margin: 2px 0;
+      font-weight: 400;
+    }
+    .couple-names span {
+      color: var(--gold);
+      font-size: 2.2rem;
+      margin: 0 4px;
+    }
+
+    .event-date {
+      font-family: "Cinzel", serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      color: var(--text);
+      text-align: center;
+      margin: 0 0 14px;
+      font-weight: 600;
+    }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 0 auto 16px;
+      width: 80%;
+    }
+
+    p.subtitle {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin: 0 0 18px;
+      text-align: center;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 6px;
+      letter-spacing: 0.02em;
+    }
+
     input[type="password"] {
       width: 100%;
-      padding: 12px;
+      padding: 12px 14px;
       font-size: 1rem;
       border: 1px solid var(--border);
       border-radius: 10px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
+      background: rgba(255, 255, 255, 0.95);
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
+    input[type="password"]:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(197, 155, 71, 0.22);
+    }
+
     .drop-zone {
-      border: 2px dashed var(--border);
+      border: 2px dashed #9cb8d4;
+      background: rgba(240, 247, 255, 0.75);
       border-radius: 12px;
       padding: 24px 16px;
       text-align: center;
@@ -55,12 +132,22 @@
       margin-bottom: 16px;
     }
     .drop-zone:hover, .drop-zone.dragover {
-      border-color: var(--primary);
-      background: #eff6ff;
+      border-color: var(--gold);
+      background: rgba(238, 246, 252, 0.95);
     }
-    .drop-zone span { display: block; font-size: 0.95rem; font-weight: 500; color: var(--primary); }
-    .drop-zone small { color: var(--muted); font-size: 0.8rem; }
+    .drop-zone span {
+      display: block;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .drop-zone small {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
     #fileInput { display: none; }
+
     #preview {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -72,31 +159,52 @@
       height: 82px;
       object-fit: cover;
       border-radius: 8px;
-      border: 1px solid #e2e8f0;
+      border: 1px solid var(--gold-light);
     }
+
     button {
       width: 100%;
       padding: 14px;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 600;
+      letter-spacing: 0.04em;
       color: #fff;
-      background: var(--primary);
-      border: none;
+      background: linear-gradient(135deg, #2b547e 0%, #1d3c5e 100%);
+      border: 1px solid var(--gold);
       border-radius: 10px;
       cursor: pointer;
-      transition: background 0.2s;
+      transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+      box-shadow: 0 4px 12px rgba(43, 84, 126, 0.28);
     }
-    button:hover:not(:disabled) { background: var(--primary-hover); }
-    button:disabled { background: #94a3b8; cursor: not-allowed; }
-    #status { margin-top: 14px; font-size: 0.9rem; text-align: center; min-height: 20px; font-weight: 500; }
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(43, 84, 126, 0.35);
+    }
+    button:disabled {
+      background: #94a3b8;
+      border-color: #94a3b8;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    #status {
+      margin-top: 14px;
+      font-size: 0.9rem;
+      text-align: center;
+      min-height: 20px;
+      font-weight: 500;
+    }
     .error { color: #dc2626; }
-    .success { color: #16a34a; }
+    .success { color: #15803d; }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1>Share Your Photos</h1>
-    <p class="subtitle">Upload photos directly to Google Drive</p>
+    <p class="welcome-tag">The Wedding of</p>
+    <h1 class="couple-names">June <span>&amp;</span> Tin</h1>
+    <p class="event-date">December 10, 2026</p>
+    <div class="divider"></div>
+    <p class="subtitle">Share your favorite moments with us</p>
 
     <label for="pin">Upload PIN</label>
     <input type="password" id="pin" placeholder="Enter PIN" autocomplete="off" />

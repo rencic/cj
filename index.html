@@ -114,7 +114,7 @@
   </div>
 
   <script>
-    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxT_jZyfkqDfnpKurGs9Hvr45D467Rpg2zZNUqHuNE3CGmkmzI1-2-Suk-2zerj55ZF/exec";
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzLBYWR1XwI760gWJj97knxwlxLMC6xn_3fFARH5xRQg6ISTdptRFuRnKAmJGCOdpYo/exec";
 
     const dropZone = document.getElementById("dropZone");
     const fileInput = document.getElementById("fileInput");
@@ -164,7 +164,7 @@
       try {
         for (let i = 0; i < selectedFiles.length; i++) {
           const file = selectedFiles[i];
-          statusEl.textContent = `Uploading ${i + 1} of ${selectedFiles.length}...`;
+          statusEl.textContent = `Compressing & uploading ${i + 1} of ${selectedFiles.length}...`;
 
           const compressedBase64 = await compressImageToBase64(file, 1920, 0.85);
           const response = await fetch(SCRIPT_URL, {
@@ -184,7 +184,7 @@
           try {
             result = JSON.parse(text);
           } catch {
-            throw new Error("Server returned HTML instead of JSON. Re-authorize Apps Script.");
+            throw new Error("Server returned HTML instead of JSON. Check Apps Script 'Anyone' access.");
           }
 
           if (result.status !== "success") {
